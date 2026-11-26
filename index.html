@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="lo">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ລະບົບຄຸ້ມຄອງແຜນການ, ສະຖິຕິ ແລະ ທິດຊີ້ນຳ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Lao:wght@300;400;500;600;700&family=Noto+Serif+Lao:wght@500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- =========================================================
+       LOGIN VIEW (GATEWAY)
+       ========================================================= -->
+    <section id="login-screen" class="login-screen">
+        <div class="login-editorial-wrapper">
+            <aside class="login-editorial-aside">
+                <div class="editorial-kicker">ສະບັບບໍລິຫານ ແລະ ສະຖິຕິ 2026–2030</div>
+                <h1 class="editorial-display-title">
+                    ສູນຂໍ້ມູນແຜນພັດທະນາຂະແໜງການ ແລະ ການຕິດຕາມທິດຊີ້ນຳ
+                </h1>
+                <p class="editorial-lead">
+                    ລະບົບລວມສູນສຳລັບການບັນທຶກຕົວເລກແຜນການ 5 ປີ (2021–2025 ແລະ 2026–2030),
+                    ສະຖິຕິອຸດສາຫະກຳລາຍເດືອນ-ລາຍປີ, ການມອບໝາຍທິດຊີ້ນຳ, ຄຳສັ່ງແນະນຳ ແລະ ຄັງເອກະສານທາງການ.
+                </p>
+
+                <div class="login-editorial-meta">
+                    <div class="meta-block">
+                        <span class="meta-label">ຖານຂໍ້ມູນເຊື່ອມຕໍ່</span>
+                        <strong id="login-db-status" class="meta-value">Supabase PostgreSQL</strong>
+                    </div>
+                    <div class="meta-block">
+                        <span class="meta-label">ຂອບເຂດຂໍ້ມູນ</span>
+                        <strong class="meta-value">19 ຕາຕະລາງຫຼັກ / ຮອງຮັບ Vercel</strong>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="login-form-panel">
+                <div class="login-form-header">
+                    <div class="brand-mark">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8">
+                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                            <path d="M8 7h6" />
+                            <path d="M8 11h8" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2>ເຂົ້າສູ່ລະບົບ</h2>
+                        <p>ກະລຸນາປ້ອນຊື່ຜູ້ໃຊ້ ແລະ ລະຫັດຜ່ານຈາກຕາຕະລາງ users</p>
+                    </div>
+                </div>
+
+                <form id="login-form" class="stacked-form" autocomplete="off">
+                    <div class="form-group">
+                        <label for="login-username">ຊື່ຜູ້ໃຊ້ (Username)</label>
+                        <input type="text" id="login-username" name="username" placeholder="ຕົວຢ່າງ: admin" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-password">ລະຫັດຜ່ານ (Password)</label>
+                        <input type="password" id="login-password" name="password" placeholder="ປ້ອນລະຫັດຜ່ານ"
+                            required />
+                    </div>
+
+                    <div id="login-error" class="form-error hidden"></div>
+
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <span>ເຂົ້າສູ່ລະບົບ</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="login-quick-accounts">
+                    <div class="quick-accounts-label">ບັນຊີທົດລອງ (ກົດເພື່ອຕື່ມຂໍ້ມູນອັດຕະໂນມັດ):</div>
+                    <div class="quick-account-buttons">
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-user="admin"
+                            data-demo-pass="123456">
+                            Admin (ສິດຄົບຖ້ວນ)
+                        </button>
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-user="industry_user"
+                            data-demo-pass="123456">
+                            User (ພະແນກອຸດສາຫະກຳ)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="login-footer-actions">
+                    <button type="button" id="open-supabase-config-btn" class="link-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                        <span>ຕັ້ງຄ່າ Supabase URL &amp; Key</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================
+       MAIN APPLICATION SHELL (MAGAZINE LAYOUT)
+       ========================================================= -->
+    <div id="app-shell" class="app-shell hidden">
+        <!-- Top Utility Strip -->
+        <div class="utility-bar">
+            <div class="container utility-inner">
+                <div class="utility-left">
+                    <span id="current-editorial-date" class="utility-date">ວັນທີ 26 ພະຈິກ 2026</span>
+                    <span class="utility-sep">/</span>
+                    <span id="connection-badge" class="status-pill status-demo">ໂໝດຂໍ້ມູນຈຳລອງ (Offline Ready)</span>
+                </div>
+                <div class="utility-right">
+                    <button type="button" id="top-config-btn" class="utility-link">ເຊື່ອມຕໍ່ Supabase</button>
+                    <span class="utility-sep">/</span>
+                    <button type="button" id="refresh-data-btn" class="utility-link">ໂຫຼດຂໍ້ມູນຄືນໃໝ່</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editorial Masthead -->
+        <header class="masthead">
+            <div class="container masthead-inner">
+                <div class="masthead-left">
+                    <button type="button" id="open-nav-drawer-btn" class="icon-text-btn" aria-label="ເປີດເມນູຫຼັກ">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8">
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="12" x2="15" y2="12" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                        <span>ສາລະບານ</span>
+                    </button>
+                </div>
+
+                <div class="masthead-center">
+                    <div class="masthead-overline">ວາລະສານລາຍງານຂໍ້ມູນແຜນການ ແລະ ການບໍລິຫານ</div>
+                    <h1 class="masthead-title">ສູນຂໍ້ມູນຂະແໜງການ ແລະ ທິດຊີ້ນຳ</h1>
+                </div>
+
+                <div class="masthead-right">
+                    <div class="user-chip">
+                        <div class="user-chip-info">
+                            <span id="header-username" class="user-chip-name">admin</span>
+                            <span id="header-user-meta" class="user-chip-role">Admin • ທຸກພະແນກ</span>
+                        </div>
+                        <button type="button" id="logout-btn" class="btn btn-outline btn-sm" title="ອອກຈາກລະບົບ">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
+                            <span>ອອກຈາກລະບົບ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Magazine Section Navigation Bar -->
+            <nav class="section-nav" aria-label="ໝວດໝູ່ຫຼັກ">
+                <div class="container section-nav-inner">
+                    <button type="button" class="nav-tab active" data-view="magazine">
+                        <span class="nav-num">01</span> ໜ້າຫຼັກວາລະສານ
+                    </button>
+                    <button type="button" class="nav-tab" data-view="dept-plans">
+                        <span class="nav-num">02</span> ແຜນການ 5 ປີ (2021–2030)
+                    </button>
+                    <button type="button" class="nav-tab" data-view="industry">
+                        <span class="nav-num">03</span> ສະຖິຕິອຸດສາຫະກຳ
+                    </button>
+                    <button type="button" class="nav-tab" data-view="directions">
+                        <span class="nav-num">04</span> ທິດຊີ້ນຳ ແລະ ຄຳສັ່ງ
+                    </button>
+                    <button type="button" class="nav-tab" data-view="documents">
+                        <span class="nav-num">05</span> ເອກະສານ ແລະ ໂຄງປະກອບ
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- =========================================================
+         MAIN CONTENT VIEWS
+         ========================================================= -->
+        <main class="container main-content">
+            <!-- VIEW 01: MAGAZINE FRONT PAGE OVERVIEW -->
+            <section id="view-magazine" class="view-section active">
+                <!-- Global Filter Strip -->
+                <div class="editorial-filter-bar">
+                    <div class="filter-group">
+                        <label for="global-dept-filter">ກັ່ນຕອງຕາມພະແນກການ (departments):</label>
+                        <select id="global-dept-filter" class="select-clean">
+                            <option value="all">ສະແດງທຸກພະແນກການ</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="button" id="quick-new-direction-btn" class="btn btn-primary btn-sm">
+                            + ອອກທິດຊີ້ນຳ / ຄຳສັ່ງໃໝ່
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Magazine Top 12-Col Asymmetric Lead Spread -->
+                <div class="magazine-lead-grid">
+                    <!-- Lead Feature (7 columns) -->
+                    <article class="magazine-lead-story">
+                        <div class="article-eyebrow">ບົດສະຫຼຸບສັງລວມແຜນພັດທະນາ 5 ປີ</div>
+                        <h2 class="article-headline-xl">
+                            ການຫັນປ່ຽນຈາກແຜນການ 2021–2025 ສູ່ຄາດໝາຍສູ້ຊົນ 2026–2030
+                        </h2>
+                        <p class="article-dek">
+                            ສັງລວມຕົວເລກຈັດຕັ້ງປະຕິບັດຕົວຈິງ (dept_data_records) ທຽບໃສ່ແຜນການ 5 ປີ ຄັ້ງຕໍ່ໄປ
+                            (dept_data_2026_2030)
+                            ພ້ອມການຕິດຕາມຄວາມຄືບໜ້າລາຍໄຕມາດ 3 ເດືອນ, 6 ເດືອນ, 9 ເດືອນ ແລະ ໝົດປີ.
+                        </p>
+
+                        <!-- KPI Metric Strip -->
+                        <div class="kpi-editorial-row">
+                            <div class="kpi-box">
+                                <span class="kpi-label">ແຜນການ 2021–2025</span>
+                                <strong id="kpi-plan-21-25" class="kpi-number">0</strong>
+                                <span class="kpi-sub">ລວມທຸກໜ້າວຽກ</span>
+                            </div>
+                            <div class="kpi-box">
+                                <span class="kpi-label">ປະຕິບັດໄດ້ 2025</span>
+                                <strong id="kpi-actual-2025" class="kpi-number">0</strong>
+                                <span class="kpi-sub">ປີສຸດທ້າຍຂອງແຜນ</span>
+                            </div>
+                            <div class="kpi-box">
+                                <span class="kpi-label">ຄາດໝາຍ 2026–2030</span>
+                                <strong id="kpi-plan-26-30" class="kpi-number accent-text">0</strong>
+                                <span class="kpi-sub">ແຜນພັດທະນາໃໝ່</span>
+                            </div>
+                            <div class="kpi-box">
+                                <span class="kpi-label">ທິດຊີ້ນຳ &amp; ຄຳສັ່ງຄ້າງ</span>
+                                <strong id="kpi-open-tasks" class="kpi-number">0</strong>
+                                <span class="kpi-sub">ລໍຖ້າ ແລະ ກຳລັງປະຕິບັດ</span>
+                            </div>
+                        </div>
+
+                        <!-- Featured Sectoral Progress Table -->
+                        <div class="featured-table-block">
+                            <div class="block-header">
+                                <h3>ຕົວຊີ້ວັດຫຼັກປະຈຳພະແນກການ (ກົດເພື່ອເບິ່ງລາຍລະອຽດ ຫຼື ແກ້ໄຂ)</h3>
+                                <button type="button" class="link-btn"
+                                    data-jump-view="dept-plans">ເບິ່ງຕາຕະລາງເຕັມ</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="editorial-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ລາຍການວຽກ (dept_items)</th>
+                                            <th>ຫົວໜ່ວຍ</th>
+                                            <th class="num">ແຜນ 21–25</th>
+                                            <th class="num">ປີ 2025</th>
+                                            <th class="num">ແຜນ 26–30</th>
+                                            <th class="num">ປີ 2026 (Y1)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="magazine-featured-items-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Right Dispatch Column (5 columns) -->
+                    <aside class="magazine-dispatch-col">
+                        <div class="dispatch-header">
+                            <div>
+                                <div class="article-eyebrow">ການສັ່ງການ ແລະ ຕິດຕາມ</div>
+                                <h2 class="article-headline-md">ທິດຊີ້ນຳ ແລະ ຄຳສັ່ງແນະນຳ</h2>
+                            </div>
+                            <span id="dispatch-count-badge" class="count-tag">0 ລາຍການ</span>
+                        </div>
+                        <p class="dispatch-note">
+                            ກົດໃສ່ແຕ່ລະລາຍການເພື່ອເປີດ <strong>ລິ້ນຊັກລາຍລະອຽດ (Detail Drawer)</strong> ແລະ
+                            ບັນທຶກການລາຍງານຄວາມຄືບໜ້າ.
+                        </p>
+                        <div id="magazine-dispatch-list" class="dispatch-feed"></div>
+                    </aside>
+                </div>
+
+                <hr class="editorial-rule" />
+
+                <!-- Magazine Secondary 3-Column Spread -->
+                <div class="magazine-three-col">
+                    <!-- Column 1: Industrial Monthly & Yearly Snapshot -->
+                    <section class="mag-col-card">
+                        <div class="article-eyebrow">ຂະແໜງອຸດສາຫະກຳ</div>
+                        <h3 class="article-headline-sm">ສະຖິຕິຜົນຜະລິດ ແລະ ມູນຄ່າ</h3>
+                        <p class="col-summary">
+                            ຂໍ້ມູນປຽບທຽບ 9 ເດືອນ ແລະ ແຜນການປະຈຳປີ 2026 ຈາກຕາຕະລາງ <code>ind_data_yearly</code> ແລະ
+                            <code>industry_data_records</code>.
+                        </p>
+                        <div id="magazine-industry-list" class="editorial-mini-list"></div>
+                        <button type="button" class="btn btn-outline btn-sm btn-full mt-16" data-jump-view="industry">
+                            ເປີດຕາຕະລາງສະຖິຕິອຸດສາຫະກຳ
+                        </button>
+                    </section>
+
+                    <!-- Column 2: Official PDF Documents -->
+                    <section class="mag-col-card">
+                        <div class="article-eyebrow">ຄັງເອກະສານທາງການ</div>
+                        <h3 class="article-headline-sm">ເອກະສານ PDF ແລະ ນິຕິກຳ</h3>
+                        <p class="col-summary">
+                            ບັນທຶກເລກທີເອກະສານ, ເນື້ອໃນຫຍໍ້ ແລະ ທີ່ຢູ່ໄຟລ໌ຈາກຕາຕະລາງ <code>pdf_documents</code>.
+                        </p>
+                        <div id="magazine-pdf-list" class="editorial-mini-list"></div>
+                        <button type="button" class="btn btn-outline btn-sm btn-full mt-16" data-jump-view="documents">
+                            ຈັດການຄັງເອກະສານ PDF
+                        </button>
+                    </section>
+
+                    <!-- Column 3: Administrative Directory -->
+                    <section class="mag-col-card">
+                        <div class="article-eyebrow">ໂຄງປະກອບການຈັດຕັ້ງ</div>
+                        <h3 class="article-headline-sm">ພະແນກການ ແລະ ເມືອງ</h3>
+                        <p class="col-summary">
+                            ລາຍຊື່ພະແນກການ (<code>departments</code>) ແລະ ເມືອງ (<code>districts</code>)
+                            ທີ່ເຊື່ອມໂຍງກັບສິດຜູ້ໃຊ້ງານ.
+                        </p>
+                        <div id="magazine-org-list" class="editorial-mini-list"></div>
+                        <button type="button" class="btn btn-outline btn-sm btn-full mt-16" data-jump-view="documents">
+                            ເບິ່ງຂໍ້ມູນຜູ້ໃຊ້ ແລະ ພະແນກ
+                        </button>
+                    </section>
+                </div>
+            </section>
+
+            <!-- VIEW 02: DEPARTMENT 5-YEAR PLANS (2021-2025 & 2026-2030) -->
+            <section id="view-dept-plans" class="view-section hidden">
+                <div class="section-header-banner">
+                    <div>
+                        <div class="article-eyebrow">ໝວດທີ 02 • ແຜນພັດທະນາຂະແໜງການ</div>
+                        <h2 class="article-headline-lg">ຕາຕະລາງຂໍ້ມູນ 2021–2025 ແລະ ແຜນການ 2026–2030</h2>
+                    </div>
+                    <div class="banner-actions">
+                        <select id="dept-plan-filter" class="select-clean"></select>
+                        <div class="segmented-control">
+                            <button type="button" class="seg-btn active" data-plan-period="2026-2030">ແຜນ
+                                2026–2030</button>
+                            <button type="button" class="seg-btn" data-plan-period="2021-2025">ຂໍ້ມູນ 2021–2025</button>
+                        </div>
+                        <button type="button" id="open-add-dept-work-btn" class="btn btn-primary btn-sm">+ ເພີ່ມໜ້າວຽກ /
+                            ລາຍການ</button>
+                    </div>
+                </div>
+
+                <div id="dept-plans-container" class="dept-plans-hierarchy"></div>
+            </section>
+
+            <!-- VIEW 03: INDUSTRIAL STATISTICS (YEARLY & MONTHLY) -->
+            <section id="view-industry" class="view-section hidden">
+                <div class="section-header-banner">
+                    <div>
+                        <div class="article-eyebrow">ໝວດທີ 03 • ສະຖິຕິອຸດສາຫະກຳ ແລະ ການຄ້າ</div>
+                        <h2 class="article-headline-lg">ຂໍ້ມູນລາຍປີ (ind_data_yearly) ແລະ ລາຍເດືອນ (ind_data_monthly)
+                        </h2>
+                    </div>
+                    <div class="banner-actions">
+                        <select id="industry-year-select" class="select-clean">
+                            <option value="2026">ສົກປີລາຍງານ 2026</option>
+                            <option value="2025">ສົກປີລາຍງານ 2025</option>
+                        </select>
+                        <div class="segmented-control">
+                            <button type="button" class="seg-btn active" data-ind-mode="yearly">ສະຫຼຸບລາຍປີ (9 ເດືອນ /
+                                ແຜນປີ)</button>
+                            <button type="button" class="seg-btn" data-ind-mode="monthly">ລາຍເດືອນ (M1–M12)</button>
+                            <button type="button" class="seg-btn" data-ind-mode="records">ບັນທຶກລວມ
+                                (industry_data_records)</button>
+                        </div>
+                        <button type="button" id="open-add-industry-btn" class="btn btn-primary btn-sm">+
+                            ບັນທຶກຂໍ້ມູນອຸດສາຫະກຳ</button>
+                    </div>
+                </div>
+
+                <div id="industry-content-container"></div>
+            </section>
+
+            <!-- VIEW 04: DIRECTIONS & DIRECTIVES -->
+            <section id="view-directions" class="view-section hidden">
+                <div class="section-header-banner">
+                    <div>
+                        <div class="article-eyebrow">ໝວດທີ 04 • ລະບົບບໍລິຫານງານ ແລະ ຕິດຕາມ</div>
+                        <h2 class="article-headline-lg">ທິດຊີ້ນຳ (Directions) ແລະ ຄຳສັ່ງແນະນຳ (Directives)</h2>
+                    </div>
+                    <div class="banner-actions">
+                        <select id="dir-status-filter" class="select-clean">
+                            <option value="all">ທຸກສະຖານະ</option>
+                            <option value="pending">ລໍຖ້າດຳເນີນການ (Pending)</option>
+                            <option value="in_progress">ກຳລັງປະຕິບັດ (In Progress)</option>
+                            <option value="completed">ສຳເລັດແລ້ວ (Completed)</option>
+                        </select>
+                        <button type="button" id="open-create-direction-modal-btn" class="btn btn-primary btn-sm">
+                            + ສ້າງທິດຊີ້ນຳ / ຄຳສັ່ງແນະນຳ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="two-col-editorial-split">
+                    <!-- Directions Column -->
+                    <div class="split-panel">
+                        <div class="split-panel-header">
+                            <h3>ທິດຊີ້ນຳ (directions)</h3>
+                            <span class="sub-hint">ກົດໃສ່ລາຍການເພື່ອລາຍງານຜົນ (direction_reports)</span>
+                        </div>
+                        <div id="directions-full-list" class="dispatch-feed"></div>
+                    </div>
+
+                    <!-- Directives Column -->
+                    <div class="split-panel">
+                        <div class="split-panel-header">
+                            <h3>ຄຳສັ່ງແນະນຳ (directives)</h3>
+                            <span class="sub-hint">ກົດໃສ່ລາຍການເພື່ອອັບເດດ % ຄວາມຄືບໜ້າ (directive_progress_logs)</span>
+                        </div>
+                        <div id="directives-full-list" class="dispatch-feed"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 05: PDF DOCUMENTS, DEPARTMENTS, DISTRICTS & USERS -->
+            <section id="view-documents" class="view-section hidden">
+                <div class="section-header-banner">
+                    <div>
+                        <div class="article-eyebrow">ໝວດທີ 05 • ຄັງເອກະສານ ແລະ ໂຄງປະກອບລະບົບ</div>
+                        <h2 class="article-headline-lg">ເອກະສານ PDF, ພະແນກການ, ເມືອງ ແລະ ຜູ້ໃຊ້ລະບົບ</h2>
+                    </div>
+                    <div class="banner-actions">
+                        <button type="button" id="open-add-pdf-btn" class="btn btn-primary btn-sm">+ ເພີ່ມເອກະສານ
+                            PDF</button>
+                        <button type="button" id="open-add-org-btn" class="btn btn-outline btn-sm">+ ເພີ່ມພະແນກ / ເມືອງ
+                            / ຜູ້ໃຊ້</button>
+                    </div>
+                </div>
+
+                <div class="admin-grid">
+                    <div class="admin-card span-2">
+                        <h3>ຄັງເອກະສານທາງການ (pdf_documents)</h3>
+                        <div class="table-responsive">
+                            <table class="editorial-table">
+                                <thead>
+                                    <tr>
+                                        <th>ເລກທີເອກະສານ</th>
+                                        <th>ເນື້ອໃນຫຍໍ້</th>
+                                        <th>ທີ່ຢູ່ໄຟລ໌ (file_path)</th>
+                                        <th>ວັນທີບັນທຶກ</th>
+                                        <th>ຈັດການ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pdf-documents-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>ພະແນກການ (departments)</h3>
+                        <ul id="departments-admin-list" class="clean-admin-list"></ul>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>ເມືອງ (districts)</h3>
+                        <ul id="districts-admin-list" class="clean-admin-list"></ul>
+                    </div>
+
+                    <div class="admin-card span-2">
+                        <h3>ບັນຊີຜູ້ໃຊ້ລະບົບ (users)</h3>
+                        <div class="table-responsive">
+                            <table class="editorial-table">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>ສິດ (Role)</th>
+                                        <th>ພະແນກ</th>
+                                        <th>ເມືອງ</th>
+                                        <th>ສິດສົ່ງທິດຊີ້ນຳ</th>
+                                        <th>ເມນູທີ່ອະນຸຍາດ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-admin-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Editorial Footer -->
+        <footer class="editorial-footer">
+            <div class="container footer-inner">
+                <div>
+                    <strong>ສູນຂໍ້ມູນແຜນການ ແລະ ການບໍລິຫານ</strong> — ລະບົບຖານຂໍ້ມູນ PostgreSQL / Supabase
+                </div>
+                <div class="footer-meta">
+                    ອອກແບບສຳລັບການ Deploy ຜ່ານ Vercel • ຮອງຮັບ 19 ຕາຕະລາງຂໍ້ມູນ
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+       LEFT NAVIGATION DRAWER
+       ========================================================= -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+    <aside id="nav-drawer" class="drawer drawer-left" aria-hidden="true">
+        <div class="drawer-header">
+            <div>
+                <div class="article-eyebrow">ສາລະບານລະບົບ</div>
+                <h3>ເມນູນຳທາງຫຼັກ</h3>
+            </div>
+            <button type="button" class="icon-close-btn" data-close-drawers aria-label="ປິດລິ້ນຊັກ">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="drawer-body">
+            <div class="drawer-user-box">
+                <div class="drawer-user-title" id="drawer-username">admin</div>
+                <div class="drawer-user-sub" id="drawer-user-details">ບົດບາດ: Admin</div>
+            </div>
+
+            <nav class="drawer-nav-list">
+                <button type="button" class="drawer-nav-item active" data-drawer-view="magazine">
+                    <span class="drawer-nav-index">01</span>
+                    <div>
+                        <strong>ໜ້າຫຼັກວາລະສານ</strong>
+                        <small>ພາບລວມຕົວເລກ ແລະ ຂ່າວສານການສັ່ງການ</small>
+                    </div>
+                </button>
+
+                <button type="button" class="drawer-nav-item" data-drawer-view="dept-plans">
+                    <span class="drawer-nav-index">02</span>
+                    <div>
+                        <strong>ແຜນການ 5 ປີ ຂອງພະແນກ</strong>
+                        <small>dept_works, dept_data_records, 2026–2030</small>
+                    </div>
+                </button>
+
+                <button type="button" class="drawer-nav-item" data-drawer-view="industry">
+                    <span class="drawer-nav-index">03</span>
+                    <div>
+                        <strong>ສະຖິຕິອຸດສາຫະກຳ</strong>
+                        <small>ind_data_yearly &amp; ind_data_monthly</small>
+                    </div>
+                </button>
+
+                <button type="button" class="drawer-nav-item" data-drawer-view="directions">
+                    <span class="drawer-nav-index">04</span>
+                    <div>
+                        <strong>ທິດຊີ້ນຳ ແລະ ຄຳສັ່ງແນະນຳ</strong>
+                        <small>directions, directives &amp; ບົດລາຍງານ</small>
+                    </div>
+                </button>
+
+                <button type="button" class="drawer-nav-item" data-drawer-view="documents">
+                    <span class="drawer-nav-index">05</span>
+                    <div>
+                        <strong>ເອກະສານ PDF &amp; ຜູ້ໃຊ້</strong>
+                        <small>pdf_documents, departments, districts</small>
+                    </div>
+                </button>
+            </nav>
+
+            <div class="drawer-divider"></div>
+
+            <div class="drawer-section-block">
+                <div class="drawer-block-label">ການດຳເນີນການດ່ວນ</div>
+                <button type="button" id="drawer-new-dir-btn" class="btn btn-primary btn-full btn-sm mb-8">
+                    + ອອກທິດຊີ້ນຳ / ຄຳສັ່ງໃໝ່
+                </button>
+                <button type="button" id="drawer-logout-btn" class="btn btn-outline btn-full btn-sm">
+                    ອອກຈາກລະບົບ (Logout)
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+       RIGHT DETAIL & PROGRESS REPORT DRAWER
+       ========================================================= -->
+    <aside id="detail-drawer" class="drawer drawer-right" aria-hidden="true">
+        <div class="drawer-header">
+            <div>
+                <div id="detail-drawer-kicker" class="article-eyebrow">ລາຍລະອຽດ</div>
+                <h3 id="detail-drawer-title">ຫົວຂໍ້ລາຍການ</h3>
+            </div>
+            <button type="button" class="icon-close-btn" data-close-drawers aria-label="ປິດລິ້ນຊັກ">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="detail-drawer-body" class="drawer-body">
+            <!-- Populated dynamically via JS -->
+        </div>
+    </aside>
+
+    <!-- =========================================================
+       UNIVERSAL MODAL SYSTEM
+       ========================================================= -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div>
+                    <div id="modal-kicker" class="article-eyebrow">ແບບຟອມບັນທຶກຂໍ້ມູນ</div>
+                    <h3 id="modal-title">ຫົວຂໍ້ Modal</h3>
+                </div>
+                <button type="button" id="close-modal-btn" class="icon-close-btn" aria-label="ປິດໜ້າຕ່າງ">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-body" class="modal-body">
+                <!-- Form injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
